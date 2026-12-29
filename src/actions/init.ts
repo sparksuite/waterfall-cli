@@ -7,6 +7,7 @@ import getContext from '../utils/get-context.js';
 import getOrganizedArguments from '../utils/get-organized-arguments.js';
 import printPrettyError from '../utils/print-pretty-error.js';
 import verboseLog from '../utils/verbose-log.js';
+import fs from 'fs';
 import path from 'path';
 import getCommandSpec, { EmptyCommandInput } from '../utils/get-command-spec.js';
 import constructInputObject from '../utils/construct-input-object.js';
@@ -49,8 +50,7 @@ export default async function init(customConfig: Partial<Config>): Promise<void>
 			return;
 		}
 
-		// Handle --help
-		if (organizedArguments.flags.includes('help') || context.standardizedArguments.length === 0) {
+		const showHelp = async (): Promise<void> => {
 			// Output
 			console.log(await helpScreen());
 
@@ -61,9 +61,11 @@ export default async function init(customConfig: Partial<Config>): Promise<void>
 
 			// Verbose output
 			await verboseLog('Skipping further processing...');
+		};
 
-			// Stop processing
-			return;
+		// Handle --help
+		if (organizedArguments.flags.includes('help') || context.standardizedArguments.length === 0) {
+			return await showHelp();
 		}
 
 		// Form command paths
@@ -81,8 +83,19 @@ export default async function init(customConfig: Partial<Config>): Promise<void>
 			// Get the command spec
 			const spec = await getCommandSpec(currentPathPrefix);
 
+			// A group can have a spec and subcommands without a handler of its own.
+			const isLast = index === commandPieces.length - 1;
+			if (
+				isLast &&
+				command &&
+				!fs.existsSync(commandPath) &&
+				fs.readdirSync(currentPathPrefix, { withFileTypes: true }).some((entry) => entry.isDirectory())
+			) {
+				return await showHelp();
+			}
+
 			// Push onto array, if needed
-			if (index === commandPieces.length - 1 || spec.executeOnCascade === true) {
+			if (isLast || spec.executeOnCascade === true) {
 				commandPaths.push(commandPath);
 			}
 		}

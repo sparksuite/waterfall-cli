@@ -34,9 +34,9 @@ export default async function getAllProgramCommands(): Promise<string[]> {
 	let commands = getAllDirectories(mainDir);
 
 	// Process into just commands
-	commands = commands.map((file) => file.replace(`${mainDir}/`, ''));
+	commands = commands.map((file) => path.relative(mainDir, file));
 	commands = commands.map((file) => file.replace(/\.js$/, ''));
-	commands = commands.map((file) => file.replace(/\//, ' '));
+	commands = commands.map((file) => file.split(path.sep).join(' '));
 
 	// Return
 	return commands;

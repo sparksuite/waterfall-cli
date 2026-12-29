@@ -20,6 +20,10 @@ interface OrganizedArguments {
 	passThrough?: string[];
 }
 
+// Numeric validation patterns
+const INTEGER_REGEX = /^-?[0-9]+$/;
+const FLOAT_REGEX = /^-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$/;
+
 // Initialize
 let organizedArguments: OrganizedArguments | undefined = undefined;
 
@@ -78,13 +82,13 @@ export default async function getOrganizedArguments(): Promise<OrganizedArgument
 			const validValue = (value: string): string | number => {
 				if (nextValueType) {
 					if (nextValueType === 'integer') {
-						if (/^[0-9]+$/.test(value)) {
+						if (INTEGER_REGEX.test(value)) {
 							return parseInt(value, 10);
 						} else {
 							throw new PrintableError(`The option ${String(previousOption)} expects an integer\nProvided: ${value}`);
 						}
 					} else if (nextValueType === 'float') {
-						if (/^[0-9]*[.]*[0-9]*$/.test(value) && value !== '.' && value !== '') {
+						if (FLOAT_REGEX.test(value)) {
 							return parseFloat(value);
 						} else {
 							throw new PrintableError(`The option ${String(previousOption)} expects a float\nProvided: ${value}`);
@@ -204,10 +208,9 @@ export default async function getOrganizedArguments(): Promise<OrganizedArgument
 			}
 
 			// Handle flags
-			if (!nextIsOptionValue) {
-				// Initialize
-				let matchedFlag = false;
+			let matchedFlag = false;
 
+			if (!nextIsOptionValue) {
 				// Check if this is a valid flag
 				if (typeof mergedSpec.flags === 'object') {
 					for (const [flag, details] of Object.entries(mergedSpec.flags)) {
@@ -231,12 +234,18 @@ export default async function getOrganizedArguments(): Promise<OrganizedArgument
 
 				// Handle no match
 				if (!matchedFlag) {
-					throw new PrintableError(`Unrecognized argument: ${argument}`);
+					const isNumericDataType = mergedSpec.data?.type === 'integer' || mergedSpec.data?.type === 'float';
+
+					if (!(isNumericDataType && /^-[0-9.]/.test(argument))) {
+						throw new PrintableError(`Unrecognized argument: ${argument}`);
+					}
 				}
 			}
 
-			// Skip further processing
-			continue;
+			// Skip further processing if matched as an option or flag
+			if (nextIsOptionValue || matchedFlag) {
+				continue;
+			}
 		}
 
 		// Get the command path
@@ -364,7 +373,7 @@ export default async function getOrganizedArguments(): Promise<OrganizedArgument
 
 			for (const dataItem of dataItems) {
 				if (mergedSpec.data.type === 'integer') {
-					if (/^[0-9]+$/.test(dataItem)) {
+					if (INTEGER_REGEX.test(dataItem)) {
 						acceptables.push(parseInt(dataItem, 10));
 					} else {
 						throw new PrintableError(
@@ -372,7 +381,7 @@ export default async function getOrganizedArguments(): Promise<OrganizedArgument
 						);
 					}
 				} else if (mergedSpec.data.type === 'float') {
-					if (/^[0-9]*[.]*[0-9]*$/.test(dataItem) && dataItem !== '.' && dataItem !== '') {
+					if (FLOAT_REGEX.test(dataItem)) {
 						acceptables.push(parseFloat(dataItem));
 					} else {
 						throw new PrintableError(

@@ -189,6 +189,24 @@ describe('#getOrganizedArguments()', () => {
 			});
 	});
 
+	it('Handles negative integer data', async () => {
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'order',
+			'integer-data',
+			'-10',
+		];
+
+		expect(await getOrganizedArguments()).toStrictEqual({
+			flags: [],
+			options: [],
+			values: [],
+			data: -10,
+			command: 'order integer-data',
+		});
+	});
+
 	it('Handles float data', async () => {
 		(process.argv = [
 			'/path/to/node',
@@ -249,6 +267,88 @@ describe('#getOrganizedArguments()', () => {
 				data: 0.123,
 				command: 'order float-data',
 			});
+	});
+
+	it('Handles negative float data', async () => {
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'order',
+			'float-data',
+			'-0.1',
+		];
+
+		expect(await getOrganizedArguments()).toStrictEqual({
+			flags: [],
+			options: [],
+			values: [],
+			data: -0.1,
+			command: 'order float-data',
+		});
+
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'order',
+			'float-data',
+			'-123.4',
+		];
+
+		expect(await getOrganizedArguments()).toStrictEqual({
+			flags: [],
+			options: [],
+			values: [],
+			data: -123.4,
+			command: 'order float-data',
+		});
+
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'order',
+			'float-data',
+			'-123.',
+		];
+
+		expect(await getOrganizedArguments()).toStrictEqual({
+			flags: [],
+			options: [],
+			values: [],
+			data: -123,
+			command: 'order float-data',
+		});
+
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'order',
+			'float-data',
+			'-123',
+		];
+
+		expect(await getOrganizedArguments()).toStrictEqual({
+			flags: [],
+			options: [],
+			values: [],
+			data: -123,
+			command: 'order float-data',
+		});
+
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'order',
+			'float-data',
+			'-.123',
+		];
+
+		expect(await getOrganizedArguments()).toStrictEqual({
+			flags: [],
+			options: [],
+			values: [],
+			data: -0.123,
+			command: 'order float-data',
+		});
 	});
 
 	it('Handles multiple commands', async () => {
@@ -354,6 +454,37 @@ describe('#getOrganizedArguments()', () => {
 			});
 	});
 
+	it('Handles negative integer option', async () => {
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'list',
+			'--limit',
+			'-10',
+		];
+
+		expect(await getOrganizedArguments()).toStrictEqual({
+			flags: [],
+			options: ['limit'],
+			values: [-10],
+			command: 'list',
+		});
+
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'list',
+			'--limit=-10',
+		];
+
+		expect(await getOrganizedArguments()).toStrictEqual({
+			flags: [],
+			options: ['limit'],
+			values: [-10],
+			command: 'list',
+		});
+	});
+
 	it('Handles float option', async () => {
 		(process.argv = [
 			'/path/to/node',
@@ -410,6 +541,97 @@ describe('#getOrganizedArguments()', () => {
 				values: [0.123],
 				command: 'list',
 			});
+	});
+
+	it('Handles negative float option', async () => {
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'list',
+			'--max-price',
+			'-0.1',
+		];
+
+		expect(await getOrganizedArguments()).toStrictEqual({
+			flags: [],
+			options: ['max-price'],
+			values: [-0.1],
+			command: 'list',
+		});
+
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'list',
+			'--max-price=-0.1',
+		];
+
+		expect(await getOrganizedArguments()).toStrictEqual({
+			flags: [],
+			options: ['max-price'],
+			values: [-0.1],
+			command: 'list',
+		});
+
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'list',
+			'--max-price',
+			'-123.4',
+		];
+
+		expect(await getOrganizedArguments()).toStrictEqual({
+			flags: [],
+			options: ['max-price'],
+			values: [-123.4],
+			command: 'list',
+		});
+
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'list',
+			'--max-price',
+			'-123.',
+		];
+
+		expect(await getOrganizedArguments()).toStrictEqual({
+			flags: [],
+			options: ['max-price'],
+			values: [-123],
+			command: 'list',
+		});
+
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'list',
+			'--max-price',
+			'-123',
+		];
+
+		expect(await getOrganizedArguments()).toStrictEqual({
+			flags: [],
+			options: ['max-price'],
+			values: [-123],
+			command: 'list',
+		});
+
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'list',
+			'--max-price',
+			'-.123',
+		];
+
+		expect(await getOrganizedArguments()).toStrictEqual({
+			flags: [],
+			options: ['max-price'],
+			values: [-0.123],
+			command: 'list',
+		});
 	});
 
 	it('Handles cascading option', async () => {
@@ -492,6 +714,26 @@ describe('#getOrganizedArguments()', () => {
 			'--fake',
 		]),
 			await expect(getOrganizedArguments()).rejects.toThrow('Unrecognized argument: --fake');
+
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'order',
+			'float-data',
+			'--fake',
+		];
+
+		await expect(getOrganizedArguments()).rejects.toThrow('Unrecognized argument: --fake');
+
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'order',
+			'float-data',
+			'-',
+		];
+
+		await expect(getOrganizedArguments()).rejects.toThrow('Unrecognized argument: -');
 	});
 
 	it('Complains about non-permitted data', async () => {
@@ -544,6 +786,18 @@ describe('#getOrganizedArguments()', () => {
 			'abc',
 		]),
 			await expect(getOrganizedArguments()).rejects.toThrow('The option --limit expects an integer');
+
+		for (const invalid of ['-', '--1', '-123.4', '-abc', '+10']) {
+			process.argv = [
+				'/path/to/node',
+				path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+				'list',
+				'--limit',
+				invalid,
+			];
+
+			await expect(getOrganizedArguments()).rejects.toThrow('The option --limit expects an integer');
+		}
 	});
 
 	it('Complains about option value not being float', async () => {
@@ -582,6 +836,18 @@ describe('#getOrganizedArguments()', () => {
 			'',
 		]),
 			await expect(getOrganizedArguments()).rejects.toThrow('The option --max-price expects a float');
+
+		for (const invalid of ['-', '-.', '--1', '-abc', '-123.4.5', '1..2', '+0.1']) {
+			process.argv = [
+				'/path/to/node',
+				path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+				'list',
+				'--max-price',
+				invalid,
+			];
+
+			await expect(getOrganizedArguments()).rejects.toThrow('The option --max-price expects a float');
+		}
 	});
 
 	it('Complains about data not being integer', async () => {
@@ -602,6 +868,16 @@ describe('#getOrganizedArguments()', () => {
 			'abc',
 		]),
 			await expect(getOrganizedArguments()).rejects.toThrow('The command "order integer-data" expects integer data');
+
+		process.argv = [
+			'/path/to/node',
+			path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+			'order',
+			'integer-data',
+			'-123.4',
+		];
+
+		await expect(getOrganizedArguments()).rejects.toThrow('The command "order integer-data" expects integer data');
 	});
 
 	it('Complains about data not being float', async () => {
@@ -640,6 +916,18 @@ describe('#getOrganizedArguments()', () => {
 			'',
 		]),
 			await expect(getOrganizedArguments()).rejects.toThrow('The command "order float-data" expects float data');
+
+		for (const invalid of ['-.', '-123.4.5', '1..2']) {
+			process.argv = [
+				'/path/to/node',
+				path.join(testProjectsPath, 'pizza-ordering', 'cli', 'entry.js'),
+				'order',
+				'float-data',
+				invalid,
+			];
+
+			await expect(getOrganizedArguments()).rejects.toThrow('The command "order float-data" expects float data');
+		}
 	});
 
 	it('Complains about unexpected pass-through arguments ', async () => {
